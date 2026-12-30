@@ -1,0 +1,74 @@
+/* Säulen: Steinpapier, Flaschengrün, das Grün alter Notenumschläge. */
+[data-theme='light'] {
+  --papier: #e8ede9;
+  --papier-2: #dbe3dd;
+  --tinte: #0e2118;
+  --tinte-2: #3d5146;
+  --gruen: #1d5a3f;
+  --gruen-tief: #123d2a;
+  --auf-gruen: #f0f5f1;
+  --linie: rgb(14 33 24 / 0.2);
+  --linie-stark: rgb(14 33 24 / 0.65);
+  --umschlag: #1b4a35;
+  --umschlag-text: #edf3ee;
+  --umschlag-leise: #c3d7ca;
+  --umschlag-linie: rgb(237 243 238 / 0.3);
+  --schleier: transparent;
+  --schleier-person: transparent;
+}
+[data-theme='dark'] {
+  --papier: #0b1f17;
+  --papier-2: #102a1f;
+  --tinte: #e3ebe6;
+  --tinte-2: #a9bdb1;
+  --gruen: #93d3b0;
+  --gruen-tief: #b4e5ca;
+  --auf-gruen: #082016;
+  --linie: rgb(227 235 230 / 0.18);
+  --linie-stark: rgb(227 235 230 / 0.6);
+  --umschlag: #14392a;
+  --umschlag-text: #e7efe9;
+  --umschlag-leise: #b4cabd;
+  --umschlag-linie: rgb(231 239 233 / 0.26);
+  --schleier: rgb(7 28 20 / 0.6);
+  /* über Gesicht und Körper dünner, sonst versinkt er im Dunkeln */
+  --schleier-person: rgb(7 28 20 / 0.24);
+}
+
+html { background: var(--papier); color: var(--tinte); }
+html[data-design='saeulen'] {
+  --antiqua: 'Old Standard TT', 'Times New Roman', serif;
+  --grotesk: 'Libre Franklin Variable', 'Libre Franklin', system-ui, sans-serif;
+  --rand: clamp(1.25rem, 4vw, 3.5rem);
+  --spalte-luecke: clamp(1rem, 2.2vw, 2rem);
+  --anker-abstand: 0px;
+  accent-color: var(--gruen);
+  caret-color: var(--gruen);
+  scrollbar-color: var(--linie-stark) var(--papier);
+}
+[data-design='saeulen'] body { font: 400 1.0625rem/1.65 var(--grotesk); overflow-wrap: break-word; }
+[data-design='saeulen'] h1,
+[data-design='saeulen'] h2,
+[data-design='saeulen'] h3 { font-family: var(--antiqua); font-weight: 400; line-height: 1.12; }
+[data-design='saeulen'] ::selection { background: var(--gruen); color: var(--auf-gruen); }
+[data-design='saeulen'] a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+[data-design='saeulen'] :focus-visible { outline: 2px solid var(--gruen); outline-offset: 3px; }
+[data-design='saeulen'] .skip-link:focus { background: var(--tinte); color: var(--papier); }
+
+/* Knöpfe: rechteckig wie ein gedrucktes Etikett. */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0.5rem 1.4rem;
+  border: 1px solid var(--gruen); border-radius: 0;
+  background: var(--gruen); color: var(--auf-gruen);
+  font: 600 1rem/1.2 var(--grotesk); text-decoration: none; cursor: pointer;
+}
+.knopf:hover { background: var(--gruen-tief); border-color: var(--gruen-tief); }
+.knopf.hohl { background: color-mix(in srgb, var(--papier) 75%, transparent); border-color: var(--tinte); color: var(--tinte); }
+.knopf.hohl:hover { background: var(--tinte); color: var(--papier); }
+
+/* Impressum und Datenschutz */
+.rechtstext { max-width: 68ch; margin: 0 auto; padding: 8rem var(--rand) 6rem; }
+.rechtstext h1 { font-size: clamp(2rem, 6.5vw, 3.5rem); margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--linie-stark); hyphens: auto; overflow-wrap: break-word; }
+.rechtstext h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
+.rechtstext p { margin-bottom: 1rem; }

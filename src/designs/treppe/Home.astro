@@ -1,0 +1,22 @@
+---
+import Shell from './Shell.astro';
+import Hero from './Hero.astro';
+import Vita from './Vita.astro';
+import Aufzeichnung from './Aufzeichnung.astro';
+import Konzerte from './Konzerte.astro';
+import Bilder from './Bilder.astro';
+import Kontakt from './Kontakt.astro';
+import ReferrerGate from '../../components/ReferrerGate.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { personJsonLd } from '../../lib/jsonld';
+---
+<Shell ueberHero jsonLd={personJsonLd(Astro.site!)}>
+  <Hero />
+  <Vita />
+  <Aufzeichnung />
+  <Konzerte />
+  <Bilder />
+  <Kontakt />
+  <ReferrerGate />
+  <Lightbox />
+</Shell>

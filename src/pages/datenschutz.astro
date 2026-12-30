@@ -1,52 +1,41 @@
 ---
-import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
+import { Shell } from '../designs/aktiv';
+import { NAME } from '../data/site';
 ---
-<Base title="Datenschutzerklärung" description="Datenschutzerklärung">
-  <Nav />
-  <main class="mx-auto max-w-3xl px-6 py-24">
-    <h1 class="mb-10 font-display text-4xl text-parchment">Datenschutzerklärung</h1>
-    <div class="space-y-6 text-stone leading-relaxed">
-      <p>
+<Shell title={`Datenschutzerklärung · ${NAME}`} description="Datenschutzerklärung der Website von Niklas Lustig">
+  <article class="rechtstext">
+    <h1>Datenschutzerklärung</h1>
+    <p>
         Diese Website ist bewusst datensparsam. Schriften werden lokal ausgeliefert
         (keine Google Fonts vom Google-Server), es werden keine Cookies gesetzt, und
         Inhalte Dritter werden bis auf die unten genannte Reichweitenmessung nur nach
         einem Klick geladen.
-      </p>
-      <div>
-        <p class="text-xs uppercase tracking-widest text-brass">Reichweitenmessung</p>
-        <p class="mt-2">Zur Reichweitenmessung wird GoatCounter eingesetzt. GoatCounter
+    </p>
+    <h2>Reichweitenmessung</h2>
+    <p>Zur Reichweitenmessung wird GoatCounter eingesetzt. GoatCounter
         arbeitet ohne Cookies, ohne seitenübergreifendes Tracking und ohne dauerhafte
         Speicherung von IP-Adressen. Erfasst werden ausschließlich aggregierte Angaben
         wie aufgerufene Seite, Verweisquelle, ungefähre Herkunftsregion und Browsertyp.
-        Beim Laden des Zählskripts von gc.zgo.at wird &mdash; wie bei jedem Seitenaufruf
-        &mdash; Ihre IP-Adresse übertragen; sie wird dort nicht dauerhaft gespeichert.
+        Beim Laden des Zählskripts von gc.zgo.at wird, wie bei jedem Seitenaufruf,
+        Ihre IP-Adresse übertragen; sie wird dort nicht dauerhaft gespeichert.
         Eine Zuordnung zu Ihrer Person ist nicht möglich.</p>
-      </div>
-      <div>
-        <p class="text-xs uppercase tracking-widest text-brass">Verantwortlicher</p>
-        <p class="mt-2 text-parchment">Niklas Lustig, Berliner Straße 2, 17279 Lychen, kontakt@niklaslustig.de</p>
-      </div>
-      <div>
-        <p class="text-xs uppercase tracking-widest text-brass">Hosting</p>
-        <p class="mt-2">Diese Website wird bei Vercel gehostet. Vercel verarbeitet beim
+    <h2>Verantwortlicher</h2>
+    <p>Niklas Lustig, Berliner Straße 2, 17279 Lychen, kontakt@niklaslustig.de</p>
+    <h2>Hosting</h2>
+    <p>Diese Website wird bei Vercel gehostet. Vercel verarbeitet beim
         Aufruf technisch notwendige Server-Logs (u. a. IP-Adresse). Die Auslieferung
         erfolgt über Server in der EU (Region Frankfurt).</p>
-      </div>
-      <div>
-        <p class="text-xs uppercase tracking-widest text-brass">Eingebettete Inhalte</p>
-        <p class="mt-2">Aufnahmen sind nicht automatisch eingebettet. Erst wenn Sie eine
+    <h2>Eingebettete Inhalte</h2>
+    <p>Aufnahmen sind nicht automatisch eingebettet. Erst wenn Sie eine
         Aufnahme starten, wird eine Verbindung zu YouTube (Google Ireland Limited)
         aufgebaut; dabei wird Ihre IP-Adresse an YouTube übertragen. Verwendet wird die
         Variante youtube-nocookie.com, die vor dem Start keine Cookies setzt.</p>
-      </div>
-      <div>
-        <p class="text-xs uppercase tracking-widest text-brass">Kontaktaufnahme</p>
-        <p class="mt-2">Bei Kontakt per E-Mail werden Ihre Angaben zur Bearbeitung der
+    <h2>Kontaktaufnahme</h2>
+    <p>Bei Kontakt per E-Mail werden Ihre Angaben zur Bearbeitung der
         Anfrage gespeichert und nicht ohne Einwilligung weitergegeben.</p>
-      </div>
-    </div>
-  </main>
-  <Footer />
-</Base>
+    <h2>Farbschema</h2>
+    <p>Wenn Sie zwischen heller und dunkler Darstellung umschalten, merkt sich Ihr
+        Browser diese Wahl lokal auf Ihrem Gerät (localStorage, Eintrag «theme»). Der
+        Eintrag wird nicht übertragen und lässt sich über die Browserdaten löschen.</p>
+  </article>
+</Shell>

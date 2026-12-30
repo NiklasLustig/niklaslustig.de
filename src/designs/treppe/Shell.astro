@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import '@fontsource/young-serif/400.css';
+import '@fontsource/alegreya-sans/400.css';
+import '@fontsource/alegreya-sans/400-italic.css';
+import '@fontsource/alegreya-sans/500.css';
+import '@fontsource/alegreya-sans/700.css';
+import './tokens.css';
+import { NAME, PHOTO_CREDIT } from '../../data/site';
+
+interface Props { title?: string; description?: string; jsonLd?: object; ueberHero?: boolean; }
+const { title, description, jsonLd, ueberHero = false } = Astro.props;
+const start = Astro.url.pathname.startsWith('/entwurf/') ? Astro.url.pathname : '/';
+const links = [
+  ['vita', 'Über Niklas'],
+  ['hoeren', 'Aufzeichnung'],
+  ['termine', 'Konzerte'],
+  ['bilder', 'Bilder'],
+  ['kontakt', 'Kontakt'],
+].map(([id, text]) => ({ href: `${ueberHero ? '' : start}#${id}`, text }));
+---
+<Base title={title} description={description} jsonLd={jsonLd} design="treppe">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <header class:list={['kopf', { ueber: ueberHero }]}>
+    <a class="marke" href={start}>{ueberHero ? <span class="sr-only">Zum Seitenanfang</span> : NAME}</a>
+    <nav aria-label="Hauptnavigation">
+      <ul class="breit">
+        {links.map((l) => <li><a href={l.href}>{l.text}</a></li>)}
+      </ul>
+    </nav>
+    <ThemeToggle />
+    <button class="menue-knopf" type="button" data-menu-toggle aria-controls="menue" aria-expanded="false">
+      <span data-menu-label>Menü</span>
+    </button>
+    <div id="menue" hidden>
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.text}</a></li>)}
+      </ul>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  <footer class="fuss">
+    <p>Fotos: {PHOTO_CREDIT}</p>
+    <ul>
+      <li><a href="/impressum">Impressum</a></li>
+      <li><a href="/datenschutz">Datenschutz</a></li>
+    </ul>
+  </footer>
+</Base>
+
+<script> import '../../scripts/menu'; </script>
+
+<style>
+  .kopf { position: relative; z-index: 20; display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem 1.5rem; padding: 0.75rem var(--rand); }
+  .kopf.ueber { position: absolute; inset: 0 0 auto 0; color: var(--auf-bild); padding-bottom: 3rem;
+    background: linear-gradient(rgb(20 12 10 / 0.72), rgb(20 12 10 / 0.45) 55%, transparent); }
+  .marke { margin-right: auto; min-width: 0; display: inline-flex; align-items: center; min-height: 44px; font: 400 1.375rem/1 var(--schrift-titel); text-decoration: none; }
+  ul.breit { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 2rem; }
+  nav { min-width: 0; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .menue-knopf { display: none; min-height: 44px; min-width: 6.5rem; padding: 0 1rem; border: 2px solid currentColor; background: none; color: inherit; font-weight: 700; cursor: pointer; }
+  #menue { position: absolute; inset: 100% 0 auto 0; margin-top: 0; background: var(--flaeche); color: var(--auf-flaeche); padding: 0.5rem var(--rand) 1.5rem; }
+  .ueber #menue { top: 4.25rem; }
+  #menue a { display: flex; align-items: center; min-height: 56px; font: 400 1.75rem/1 var(--schrift-titel); text-decoration: none; }
+  @media (max-width: 53.75em) {
+    nav { display: none; }
+    .menue-knopf { display: inline-block; }
+  }
+  .fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 1.5rem var(--rand) 2rem; background: var(--stein); color: #d9cbc6; font-size: 1.0625rem; }
+  .fuss ul { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+  .fuss a, .fuss p { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

@@ -2,28 +2,29 @@
 // Easter egg: visitors arriving from the chaos site (lustiglustig.netlify.app
 // or niklaslustig.github.io/lustiglustig) see a black interstitial; clicking
 // through counts as a user gesture, which lets the YouTube embed autoplay
-// with sound afterward. Self-contained — safe to delete this file and its
+// with sound afterward. Self-contained: safe to delete this file and its
 // <ReferrerGate /> usage to remove entirely.
 const TRIGGER_HOSTS = ['unlustig.niklaslustig.de', 'lustiglustig.netlify.app', 'niklaslustig.github.io/lustiglustig'];
 const VIDEO_ID = 'ZLliXV4eI6o';
 ---
-<div id="referrer-gate" hidden class="fixed inset-0 z-[100] grid place-items-center bg-black">
-  <button id="referrer-gate-btn" class="rounded-full bg-brass px-8 py-4 text-sm font-medium text-ink transition-transform hover:-translate-y-0.5">
-    Weiter zur Website
-  </button>
-  <div id="referrer-gate-player" class="hidden"></div>
+<div id="referrer-gate" hidden>
+  <button id="referrer-gate-btn" type="button">Weiter zur Website</button>
 </div>
-
+<style>
+  #referrer-gate:not([hidden]) { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #000; }
+  button { min-height: 48px; padding: 0 2rem; border: 0; border-radius: 999px; background: #fff; color: #000; font: inherit; font-weight: 600; cursor: pointer; }
+</style>
 <script define:vars={{ TRIGGER_HOSTS, VIDEO_ID }}>
   if (TRIGGER_HOSTS.some((host) => document.referrer.includes(host))) {
     const gate = document.getElementById('referrer-gate');
+    const btn = document.getElementById('referrer-gate-btn');
     gate.hidden = false;
-    document.getElementById('referrer-gate-btn').addEventListener('click', () => {
-      // append the player to <body>, not inside the gate — the gate gets
-      // removed right after, which would also destroy the iframe if it
-      // were still nested inside it
+    btn.focus();
+    btn.addEventListener('click', () => {
+      // The player goes on <body>: the gate is removed right after and would take
+      // a nested iframe with it.
       const player = document.createElement('div');
-      player.innerHTML = `<iframe width="0" height="0" style="position:absolute" src="https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1" allow="autoplay" title="audio"></iframe>`;
+      player.innerHTML = `<iframe width="0" height="0" style="position:absolute" src="https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1" allow="autoplay" title="audio" tabindex="-1" aria-hidden="true"></iframe>`;
       document.body.appendChild(player);
       gate.remove();
     });

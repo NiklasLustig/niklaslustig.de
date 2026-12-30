@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import { kommende, vergangene, datumLang } from '../../lib/concerts';
+import { photo } from '../../lib/photos';
+import { EMAIL } from '../../data/site';
+
+// Foto zum Konzert, nach Datum. Ohne Eintrag bleibt der Termin reiner Text.
+const bildZumKonzert: Record<string, { slug: string; alt: string }> = {
+  '2026-05-31': { slug: 'dirigat-aufschwung', alt: 'Niklas Lustig dirigiert, der linke Arm weit erhoben' },
+  '2026-08-16': { slug: 'orgel-spieltisch', alt: 'Niklas Lustig am Spieltisch der Orgel' },
+};
+const jahre = [...new Set(vergangene.map((c) => c.date.slice(0, 4)))].sort();
+const titel = kommende.length ? 'Konzerte' : jahre.length ? `Konzerte ${jahre.length > 1 ? `${jahre[0]} bis ${jahre.at(-1)}` : jahre[0]}` : 'Konzerte';
+const listen = [
+  { name: 'Demnächst', eintraege: kommende },
+  { name: 'Rückblick', eintraege: vergangene },
+].filter((l) => l.eintraege.length);
+---
+<section id="termine" aria-labelledby="termine-titel">
+  <div class="kopfzeile">
+    <h2 id="termine-titel">{titel}</h2>
+    {!kommende.length && (
+      <p>Neue Termine sind noch nicht angekündigt. <a href={`mailto:${EMAIL}?subject=Konzerttermine`}>Per Mail nachfragen</a></p>
+    )}
+  </div>
+  {listen.map((l) => (
+    <>
+      {kommende.length > 0 && <h3 class="gruppe">{l.name}</h3>}
+      <ol>
+        {l.eintraege.map((c, i) => {
+          const b = bildZumKonzert[c.date];
+          const hoch = b && photo(b.slug).height > photo(b.slug).width;
+          return (
+            <li class:list={[b ? 'mit-bild' : 'ohne-bild', { hoch, links: l.eintraege.slice(0, i).filter((x) => bildZumKonzert[x.date]).length % 2 === 1 }]}>
+              <div class="angaben">
+                <p class="datum"><time datetime={c.date}>{datumLang(c.date)}</time>, {c.time} Uhr</p>
+                <h3>{c.title}</h3>
+                <p class="ort">{c.venue}, {c.city}</p>
+                <p>{c.program}</p>
+                <p class="leise">{[c.role, c.note].filter(Boolean).join('. ')}</p>
+                {c.ticketUrl && <p><a href={c.ticketUrl}>Karten</a></p>}
+              </div>
+              {b && (
+                <Image src={photo(b.slug)} alt={b.alt} widths={[480, 800, 1200, 1600]} sizes="(max-width: 760px) 100vw, 55vw" />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  ))}
+</section>
+
+<style>
+  section { padding: clamp(4rem, 9vw, 9rem) var(--rand); }
+  .kopfzeile { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem 3rem; margin-bottom: clamp(2rem, 5vw, 4rem); }
+  .kopfzeile p { max-width: 30rem; }
+  .kopfzeile a { color: var(--akzent); font-weight: 700; display: inline-block; padding-block: 0.6rem; }
+  .gruppe { margin: 3rem 0 1.5rem; }
+  /* Termine ohne Foto stehen zu zweit nebeneinander, Termine mit Foto nehmen die ganze Breite. */
+  ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(3.5rem, 7vw, 7rem) clamp(2rem, 6vw, 6rem); }
+  li.mit-bild { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  li.mit-bild.hoch { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  li.mit-bild.hoch :global(img) { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+  li.mit-bild.links { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  li.mit-bild.hoch.links { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  li.links :global(img) { order: -1; }
+  li :global(img) { width: 100%; }
+  .datum { color: var(--akzent); font-weight: 700; margin-bottom: 0.5rem; }
+  .angaben h3 { margin-bottom: 0.75rem; }
+  .mit-bild h3 { font-size: clamp(1.875rem, 3.6vw, 3.25rem); }
+  .ort { font-weight: 700; margin-bottom: 0.25rem; }
+  .angaben p { max-width: 34rem; }
+  .leise { color: var(--leise); font-style: italic; margin-top: 0.25rem; }
+  @media (max-width: 760px) {
+    ol { grid-template-columns: minmax(0, 1fr); }
+    li.mit-bild, li.mit-bild.hoch, li.mit-bild.links, li.mit-bild.hoch.links { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    li :global(img) { order: -1; }
+  }
+</style>

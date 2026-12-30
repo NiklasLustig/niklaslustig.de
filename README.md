@@ -1,7 +1,7 @@
 # niklaslustig.de
 
-Static site for **Niklas Lustig — Dirigent & Organist**, Berlin.
-Astro + Tailwind v4 + self-hosted fonts. Hosted on Vercel.
+Static site for **Niklas Lustig, Dirigent & Organist**, Berlin.
+Astro, plain CSS, self-hosted fonts. Hosted on Vercel.
 
 ## Run
 ```
@@ -18,17 +18,36 @@ npm run preview  # serve the build
 | All page copy | `src/data/site.ts` |
 | Concert dates | `src/data/concerts.json` |
 | Photos | `src/assets/photos/*.jpg` (referenced by slug) |
-| Design tokens | `src/styles/global.css` |
+| Gallery groups | `src/data/galerie.ts` |
+| Which design is live | `src/designs/aktiv.ts` |
+| Colours and fonts per design | `src/designs/<name>/tokens.css` |
+| Shared reset | `src/styles/global.css` |
 
 Search the repo for `CONTENT-TODO` to find everything still waiting on input.
 
-### Changing a photo
-Photos are referenced by slug, not by path. To swap the hero, change one line in
-`src/data/site.ts`:
+## Three designs, light and dark
 
-```ts
-export const hero = { image: 'dirigat-01', … }
-```
+| Name | Hero | Preview |
+|---|---|---|
+| `dirigat` | Conducting, close up | `/entwurf/dirigat` |
+| `saeulen` | Profile between the columns | `/entwurf/saeulen` |
+| `treppe` | On the steps of the Alte Nationalgalerie | `/entwurf/treppe` |
+
+`/` shows the one named in `src/designs/aktiv.ts`. To switch, change the folder in
+both lines there. All three read the same content from `src/data/`, so copy and
+concerts are only ever edited once. The previews exist locally and in Vercel
+preview deployments, never in production (`astro.config.mjs`). Once a design is
+chosen, the other two folders can be deleted; remove their names from
+`astro.config.mjs` as well.
+
+Every design has a light and a dark theme. The page follows the operating system
+until a visitor uses the toggle; that choice is kept in `localStorage`, which
+`datenschutz.astro` declares.
+
+### Changing a photo
+Photos are referenced by slug, not by path. The hero photo belongs to the design:
+look for `HeroBild` in `src/designs/<name>/`. It takes a landscape and a portrait
+file, and `--pos` / `--pos-hoch` set the crop.
 
 Photos are grouped by event date:
 
@@ -104,7 +123,7 @@ Note this only covers the site. **The GitHub repo is public**, and its
 description gives the surprise away in one line.
 
 ## Still open
-- Hero portrait — a studio shot replaces `hero.image`; no layout change needed.
+- Pick one of the three designs.
 - Photographer credit for the 2026 concert photos → `PHOTO_CREDIT` in `site.ts`.
 - Repertoire beyond the two documented 2026 programmes.
 - Press quotes, press-kit PDF.
@@ -134,3 +153,6 @@ third-party — no embed contacts YouTube until a visitor clicks it. The one
 third-party script is **GoatCounter** (cookieless, production only), and
 `datenschutz.astro` declares it. Keep the page and the code in step: anything
 added here has to be declared there too.
+
+`vercel.json` also sets a Content-Security-Policy. A new third-party host stays
+blocked in production until it is listed there.

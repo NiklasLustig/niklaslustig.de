@@ -1,0 +1,11 @@
+---
+import { Shell } from '../designs/aktiv';
+import { NAME, EMAIL } from '../data/site';
+---
+<Shell title={`Seite nicht gefunden · ${NAME}`} description="Diese Seite gibt es nicht.">
+  <article class="rechtstext">
+    <h1>Diese Seite gibt es nicht</h1>
+    <p>Der Link ist veraltet oder enthält einen Tippfehler.</p>
+    <p><a href="/">Zur Startseite</a> oder per Mail an <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+  </article>
+</Shell>

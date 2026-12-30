@@ -1,0 +1,78 @@
+---
+import HeroBild from '../../components/HeroBild.astro';
+import { photo } from '../../lib/photos';
+import { NAME, hero, ANFRAGE, recordings } from '../../data/site';
+const [vorname, ...rest] = NAME.split(' ');
+---
+<section class="hero" aria-labelledby="name">
+  <HeroBild quer={photo('hero-treppe')} hoch={photo('hero-treppe-hoch')}
+    alt="Niklas Lustig lächelt, auf die Steinbrüstung vor der Alten Nationalgalerie gelehnt" />
+  <div class="text">
+    <h1 id="name"><span>{vorname} </span><span>{rest.join(' ')}</span></h1>
+    <p class="rolle">{hero.role} in {hero.city}</p>
+    <p class="knoepfe">
+      <a class="knopf voll" href={ANFRAGE}>Anfrage senden</a>
+      {recordings.length > 0 && <a class="knopf" href="#hoeren">Aufzeichnung ansehen</a>}
+    </p>
+  </div>
+  <div class="kante" aria-hidden="true"></div>
+</section>
+
+<style>
+  /* --sockel: wie hoch die Kante links ins erste Bild ragt. --rest: was unter dem Fold weiterläuft. */
+  .hero { --hub: calc(100vw * var(--steigung)); --sockel: clamp(4rem, 11svh, 7.5rem);
+    position: relative; display: grid; align-items: end; min-height: calc(100svh + var(--hub) - var(--sockel));
+    background: var(--stein); color: var(--auf-bild); overflow: hidden; }
+  .hero :global(.hero-bild) { --pos: 62% 50%; --pos-hoch: 57% 50%; }
+  .hero :global(.hero-bild img) { transform: translateY(-6%); }
+  .hero :global(.hero-bild)::after { content: ''; position: absolute; inset: 0;
+    background:
+      /* hinter dem Namen, der sonst auf der hellen Säule verschwimmt */
+      linear-gradient(90deg, rgb(29 26 26 / 0.5), rgb(29 26 26 / 0.42) 38%, transparent 52%),
+      linear-gradient(194.15deg, transparent 48%, rgb(29 26 26 / 0.55) 66%, rgb(29 26 26 / 0.85) 80%),
+      linear-gradient(transparent 80%, var(--stein) 94%); }
+  .text { position: relative; align-self: start; display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: 100svh; padding: 5.5rem var(--rand) calc(var(--sockel) + 1rem); pointer-events: none; }
+  .text > * { pointer-events: auto; }
+  h1 { font-size: min(12.5vw, 20svh); line-height: 0.92; letter-spacing: -0.025em; width: max-content; max-width: 100%; }
+  h1 span { display: block; }
+  .rolle { margin-top: 1.25rem; font-size: clamp(1.375rem, 2.1vw, 1.875rem); font-weight: 500; }
+  .knoepfe { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+  .kante { position: absolute; left: 0; bottom: -1px; width: 100%; height: calc(var(--hub) + 1px); background: var(--grund);
+    clip-path: polygon(0 0, 100% 100%, 0 100%); }
+
+  @media (max-aspect-ratio: 1/1) {
+    h1 { font-size: min(23vw, 11svh); }
+    .hero :global(.hero-bild img) { transform: translateY(-5%); }
+    .hero :global(.hero-bild)::after { background: linear-gradient(194.15deg, transparent 52%, rgb(29 26 26 / 0.7) 70%, var(--stein) 96%); }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+    .hero :global(.hero-bild img) { transform: translateY(-13%); }
+    h1 { font-size: 9.5svh; }
+  }
+  @media (max-width: 480px) {
+    .knoepfe { gap: 0.5rem; }
+    .knoepfe .knopf { padding-inline: 0.9rem; font-size: 1.0625rem; }
+  }
+
+  /* Quer gehaltenes Telefon: kleinerer Name links vom Gesicht, Knöpfe bleiben im ersten Bild. */
+  @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+    .hero { --sockel: 2.5rem; }
+    .hero :global(.hero-bild img) { transform: translateY(-6%) scale(1.08); transform-origin: 75% 40%; }
+    h1 { font-size: 16svh; }
+    .text { padding-top: 3.5rem; padding-bottom: calc(var(--sockel) + 0.25rem); }
+    .rolle { margin-top: 0.5rem; font-size: 1.25rem; }
+    .knoepfe { margin-top: 0.75rem; }
+  }
+
+  /* Die eine inszenierte Bewegung: die Kante schiebt sich ins Bild, der Name kommt frei. */
+  @media (prefers-reduced-motion: no-preference) {
+    .kante { animation: kante 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    h1 { animation: name 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+  }
+  @keyframes kante { from { transform: translateY(var(--sockel)); } }
+  @keyframes name {
+    from { clip-path: polygon(-5% -10%, 110% -10%, 110% 20%, -5% -10%); transform: translateY(0.25em); }
+    to { clip-path: polygon(-5% -10%, 110% -10%, 110% 160%, -5% 130%); }
+  }
+</style>

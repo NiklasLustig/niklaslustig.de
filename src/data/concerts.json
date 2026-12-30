@@ -1,13 +1,13 @@
 [
   {
     "id": "2026-05-31-mensch-natur-gott",
-    "title": "«Mensch Natur Gott» — Oratorienkonzert",
+    "title": "«Mensch Natur Gott», Oratorienkonzert",
     "date": "2026-05-31",
     "time": "17:00",
     "venue": "St. Josef Weißensee",
     "city": "Berlin",
     "role": "Chor- und Orchesterleitung",
-    "program": "Beethoven: Symphonie Nr. 6 «Pastorale» - Weber: Der Freischütz, Ouvertüre - Mendelssohn: Der 42. Psalm  - Mozart: Spatzenmesse",
+    "program": "Beethoven: Symphonie Nr. 6 «Pastorale» · Weber: Der Freischütz, Ouvertüre · Mendelssohn: Der 42. Psalm · Mozart: Spatzenmesse",
     "ticketUrl": "",
     "note": "Leitung: Niklas Lustig und Hendrik Rüßmann"
   },
@@ -21,7 +21,7 @@
     "role": "Orgel",
     "program": "Werke von Bach, Frescobaldi, Bruhns, Pärt, Franck, Widor und Vierne",
     "ticketUrl": "",
-    "note": "Bachelor Abschlusskonzert"
+    "note": "Bachelor-Abschlusskonzert"
   },
   {
     "id": "2026-09-12-orgelspaziergang",
@@ -36,7 +36,7 @@
     "note": "Orgelrecitals von Studierenden des Kirchenmusik-Institutes der UdK Berlin"
   },
   {
-    "id": "2026-09-27-exequien nunc",
+    "id": "2026-09-27-exequien-nunc",
     "title": "Nunc! Vokalensemble Berlin: Musikalische Exequien",
     "date": "2026-09-27",
     "time": "17:00",

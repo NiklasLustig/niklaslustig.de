@@ -1,6 +1,4 @@
 ---
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/instrument-sans';
 import '../styles/global.css';
 import { NAME, ROLE, CITY, PRELAUNCH } from '../data/site';
 
@@ -8,34 +6,49 @@ interface Props {
   title?: string;
   description?: string;
   jsonLd?: object;
+  /** Name des Entwurfs, landet als data-design auf <html>. */
+  design: string;
 }
 
 const {
-  title = `${NAME} — ${ROLE}, ${CITY}`,
+  title = `${NAME}, ${ROLE} in ${CITY}`,
   description =
     'Niklas Lustig, Dirigent und Organist in Berlin. Chor- und Orchesterleitung, ' +
     'Orgelkonzerte und Kirchenmusik. Termine, Vita, Aufnahmen und Kontakt.',
   jsonLd,
+  design,
 } = Astro.props;
 
+// Die Entwurfsvorschauen sollen nie in Suchmaschinen landen, auch nach dem Start nicht.
+const noindex = PRELAUNCH || Astro.url.pathname.startsWith('/entwurf/');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/images/og.jpg', Astro.site).href;
 ---
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="light" data-design={design}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {PRELAUNCH && <meta name="robots" content="noindex, nofollow" />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#0A0906" />
+    <meta name="theme-color" content="#ffffff" />
+    {/* Vor dem ersten Zeichnen, sonst blitzt das falsche Farbschema auf. */}
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('theme'); } catch {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="Niklas Lustig" />
     <meta property="og:locale" content="de_DE" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import { photo } from '../../lib/photos';
+import { vita } from '../../data/site';
+import { gruppen } from '../../lib/repertoire';
+// Was schon im Fließtext steht (Basis, Lehrer), wird nicht doppelt aufgeführt.
+const fakten = vita.facts.filter((f) => ['Meisterkurse', 'Auszeichnung'].includes(f.k));
+---
+<section id="vita" aria-labelledby="vita-titel">
+  <div class="bild">
+    <Image src={photo('portraet-schulter')} alt="Niklas Lustig, an eine Säule der Kolonnade gelehnt, lächelt über die Schulter"
+      widths={[640, 960, 1400, 2000, 2400]} sizes="(max-width: 860px) 160vw, 100vw" />
+  </div>
+  <div class="text">
+    <h2 id="vita-titel">Über Niklas</h2>
+    {vita.short.map((p) => <p>{p}</p>)}
+    {vita.long.length > 0 && (
+      <details>
+        <summary>Ausführliche Vita</summary>
+        {vita.long.map((p) => <p>{p}</p>)}
+      </details>
+    )}
+    <dl>
+      {fakten.map((f) => (<><dt>{f.k}</dt><dd>{f.v}</dd></>))}
+    </dl>
+    {gruppen.map((g) => (
+      <div class="werke">
+        <h3>Zuletzt aufgeführt: {g.group}</h3>
+        <ul>{g.works.map((w) => <li>{w}</li>)}</ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4.5rem); padding: 0 0 clamp(4rem, 8vw, 8rem); }
+  .bild { position: relative; min-height: 36rem; }
+  .bild :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 34% 50%; }
+  .text { align-self: center; padding: 3rem var(--rand) 0 0; max-width: 40rem; }
+  h2 { margin-bottom: 1.5rem; }
+  p { margin-bottom: 1rem; }
+  details { margin-bottom: 2rem; }
+  summary { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--akzent); font-weight: 700; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 0.25em; }
+  summary::-webkit-details-marker { display: none; }
+  dl { margin-top: 1.5rem; }
+  dt { font-weight: 700; color: var(--akzent); }
+  dd { margin-bottom: 0.75rem; }
+  .werke { margin-top: 2.5rem; }
+  .werke h3 { margin-bottom: 0.75rem; font-size: 1.375rem; }
+  .werke li { padding-left: 1.25em; text-indent: -1.25em; margin-bottom: 0.25rem; text-wrap: balance; }
+  @media (max-width: 860px) {
+    section { grid-template-columns: minmax(0, 1fr); }
+    .bild { min-height: 0; aspect-ratio: 4 / 5; }
+    .text { padding-inline: var(--rand); }
+  }
+</style>

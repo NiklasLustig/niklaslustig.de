@@ -1,0 +1,6 @@
+---
+// Setzt Werktitel in Guillemets kursiv, wie im Notendruck.
+interface Props { text: string; }
+const teile = Astro.props.text.split(/(«[^»]*»)/).filter(Boolean);
+---
+{teile.map((t) => (t.startsWith('«') ? <em>{t}</em> : t))}

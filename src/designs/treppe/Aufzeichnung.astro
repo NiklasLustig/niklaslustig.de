@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import { recordings } from '../../data/site';
+import { poster } from '../../lib/posters';
+const haupt = recordings.find((r) => r.poster) ?? recordings[0];
+const weitere = recordings.filter((r) => r !== haupt);
+const ort = haupt?.meta.split(',')[0];
+---
+{haupt && (
+  <section id="hoeren" aria-labelledby="hoeren-titel">
+    <div class="medium">
+    {haupt.kind === 'youtube' && (
+      <div class="buehne">
+        <button type="button" data-video={haupt.src} data-title={haupt.title}>
+          {haupt.poster && <Image src={poster(haupt.poster)} alt="" widths={[360, poster(haupt.poster).width]} sizes="(max-width: 900px) 100vw, 510px" />}
+          <span class="start">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>
+            Video abspielen
+          </span>
+        </button>
+      </div>
+    )}
+    {haupt.kind === 'audio' && <audio controls preload="none" src={haupt.src}></audio>}
+    {haupt.kind === 'link' && <p><a href={haupt.src}>Aufnahme öffnen</a></p>}
+    </div>
+    <div class="angaben">
+    <h2 id="hoeren-titel">Aufzeichnung aus {ort}</h2>
+    <p class="werk">{haupt.title}<span>{haupt.meta}</span></p>
+    
+      {haupt.credits && (
+        <dl>{haupt.credits.map((c) => (<><dt>{c.k}</dt><dd>{c.v}</dd></>))}</dl>
+      )}
+      {haupt.kind === 'youtube' && <p class="hinweis">Erst beim Abspielen wird eine Verbindung zu YouTube aufgebaut.</p>}
+        </div>
+    {weitere.length > 0 && (
+      <ul class="weitere">
+        {weitere.map((r) => (
+          <li>
+            <h3>{r.title}</h3>
+            <p>{r.meta}</p>
+            {r.kind === 'audio' ? <audio controls preload="none" src={r.src}></audio>
+              : r.kind === 'youtube' ? <div class="buehne"><button type="button" class="klein" data-video={r.src} data-title={r.title}>Video abspielen</button></div>
+              : <a href={r.src}>Aufnahme öffnen</a>}
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}
+
+<script> import '../../scripts/video'; </script>
+
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 510px) minmax(0, 1fr); gap: 3rem clamp(2rem, 6vw, 7rem); align-items: end;
+    padding: clamp(4rem, 8vw, 8rem) var(--rand); background: var(--flaeche); color: var(--auf-flaeche); }
+  /* Läuft das Video, bekommt es die ganze Breite. */
+  section:has(:global(.video-frame)) .medium { grid-column: 1 / -1; }
+  h2 { font-size: clamp(2.5rem, 6vw, 5.5rem); }
+  .werk { margin: 1rem 0 2.5rem; font-size: clamp(1.375rem, 2.2vw, 1.875rem); font-weight: 500; }
+  .werk span { display: block; color: var(--auf-flaeche-leise); font-weight: 400; }
+  .buehne button { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .buehne :global(.video-frame) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .buehne img { width: 100%; }
+  .start { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 64px; background: var(--auf-flaeche); color: #6d1c19; font-weight: 700; font-size: 1.25rem; }
+  button:hover .start { text-decoration: underline; text-underline-offset: 0.25em; }
+  .buehne button:focus-visible { outline: 3px solid var(--auf-flaeche); outline-offset: 4px; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 1.5rem; }
+  dt { color: var(--auf-flaeche-leise); font-style: italic; }
+  dd { font-weight: 500; }
+  .hinweis { margin-top: 2rem; font-size: 1.0625rem; color: var(--auf-flaeche-leise); }
+  .weitere { grid-column: 1 / -1; display: grid; gap: 2rem; }
+  .buehne .klein { width: auto; min-height: 48px; padding: 0 1.5rem; margin-top: 0.75rem; border: 2px solid currentColor; }
+  audio { width: 100%; }
+  @media (max-width: 900px) {
+    section { grid-template-columns: minmax(0, 1fr); }
+    .angaben { order: -1; }
+  }
+  @media (max-width: 480px) { dl { grid-template-columns: minmax(0, 1fr); gap: 0; } dd { margin-bottom: 0.75rem; } }
+</style>

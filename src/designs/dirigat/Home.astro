@@ -1,0 +1,269 @@
+---
+import { Image } from 'astro:assets';
+import Shell from './Shell.astro';
+import Aufzeichnung from './Aufzeichnung.astro';
+import Galerie from './Galerie.astro';
+import HeroBild from '../../components/HeroBild.astro';
+import ReferrerGate from '../../components/ReferrerGate.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { NAME, EMAIL, ANFRAGE, hero, vita, contact, quotes, pressKit } from '../../data/site';
+import { photo } from '../../lib/photos';
+import { kommende, vergangene, datumTeile } from '../../lib/concerts';
+import { gruppen } from '../../lib/repertoire';
+import { personJsonLd } from '../../lib/jsonld';
+
+const [lokal, domain] = EMAIL.split('@');
+const jahre = [...new Set(vergangene.map((c) => c.date.slice(0, 4)))];
+const konzertTitel = kommende.length === 0 && jahre.length === 1 ? `Konzerte ${jahre[0]}` : 'Konzerte';
+const tag = (d: string) => datumTeile(d);
+const g1 = gruppen[0]?.group.replace('&', 'und');
+---
+<Shell ueberHero jsonLd={personJsonLd(Astro.site!)}>
+  <section class="hero" data-hero aria-labelledby="name">
+    <HeroBild class="dirigat-bild" quer={photo('dirigat-beide-haende')} hoch={photo('dirigat-beide-haende')}
+      alt="Niklas Lustig dirigiert im Profil, beide Hände erhoben, vor Orchester in der Kirche St. Josef" />
+    <div class="schleier" aria-hidden="true"></div>
+    <div class="inhalt">
+      <h1 id="name"><span>Niklas</span> <span>Lustig</span></h1>
+      <div class="zeile">
+        <p>{hero.role}, {hero.city}</p>
+        <div class="knoepfe">
+          <a class="knopf voll" href={ANFRAGE}>Anfrage senden</a>
+          <a class="knopf leer" href="#hoeren">Aufzeichnung ansehen</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Aufzeichnung />
+
+  <section id="vita" aria-labelledby="vita-titel">
+    <figure>
+      <Image src={photo('portraet-nah')} alt="Niklas Lustig an einer Säule der Museumsinsel" widths={[600, 960, 1400, 2000]} sizes="(max-width: 800px) 150vw, 80vw" />
+    </figure>
+    <div class="text">
+      <h2 id="vita-titel">Vita</h2>
+      {vita.short.map((p, i) => <p class:list={[{ lead: i === 0 }]}>{p}</p>)}
+      {vita.long.length > 0 && (
+        <details>
+          <summary>Ausführliche Vita</summary>
+          {vita.long.map((p) => <p>{p}</p>)}
+        </details>
+      )}
+      <dl>
+        {vita.facts.map((f) => (<div><dt>{f.k}</dt><dd>{f.v}</dd></div>))}
+      </dl>
+    </div>
+  </section>
+
+  <section id="termine" aria-labelledby="termine-titel">
+    <h2 id="termine-titel">{konzertTitel}</h2>
+    {kommende.length > 0 ? (
+      <ol class="liste kommend">
+        {kommende.map((c) => (
+          <li>
+            <time datetime={c.date}>{tag(c.date).tag}. {tag(c.date).monat} <span>{tag(c.date).jahr}, {c.time} Uhr</span></time>
+            <div>
+              <h3>{c.title}</h3>
+              <p>{c.venue}, {c.city}{c.role && `. ${c.role}`}</p>
+              {c.program && <p class="programm">{c.program}</p>}
+              {c.note && <p class="programm">{c.note}</p>}
+              {c.ticketUrl && <p><a class="karten" href={c.ticketUrl}>Karten</a></p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="leer-hinweis">Derzeit ist kein Termin angekündigt. <a href={ANFRAGE}>Für ein Konzert anfragen</a></p>
+    )}
+    {vergangene.length > 0 && (
+      <>
+        {kommende.length > 0 && <h3 class="rueck">Rückblick</h3>}
+        <ol class="liste">
+          {vergangene.map((c) => (
+            <li>
+              <time datetime={c.date}>{tag(c.date).tag}. {tag(c.date).monat} <span class:list={{ 'sr-only': jahre.length === 1 && kommende.length === 0 }}>{tag(c.date).jahr}</span></time>
+              <div>
+                <h3>{c.title}</h3>
+                <p>{c.venue}, {c.city}{c.role && `. ${c.role}`}</p>
+                {c.program && <p class="programm">{c.program}</p>}
+                {c.note && <p class="programm">{c.note}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </>
+    )}
+    {gruppen.length > 0 && (
+      <div class="repertoire">
+        <h3>{gruppen.length === 1 ? `Repertoire ${g1}` : 'Repertoire'}</h3>
+        <div>
+          {gruppen.map((g) => (
+            <div class="gruppe">
+              {gruppen.length > 1 && <h4>{g.group}</h4>}
+              <ul>{g.works.map((w) => <li>{w}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <Galerie />
+
+  {(quotes.length > 0 || pressKit.length > 0) && (
+    <section id="presse" aria-labelledby="presse-titel">
+      <h2 id="presse-titel">Presse</h2>
+      {quotes.map((q) => (<figure><blockquote><p>{q.text}</p></blockquote><figcaption>{q.source}</figcaption></figure>))}
+      {pressKit.length > 0 && <ul>{pressKit.map((d) => <li><a href={d.href} download>{d.label}</a> <span>{d.meta}</span></li>)}</ul>}
+    </section>
+  )}
+
+  <section id="kontakt" aria-labelledby="kontakt-titel">
+    <h2 id="kontakt-titel">Anfragen an {NAME}</h2>
+    <a class="adresse" href={`mailto:${EMAIL}`}>{lokal}<wbr />@{domain}</a>
+    <div class="unten">
+      <div class="text">
+        <p>{contact.lead}</p>
+        <ul>{contact.contexts.map((c) => <li>{c}</li>)}</ul>
+        <a class="knopf" href={ANFRAGE}>Anfrage senden</a>
+      </div>
+      <figure>
+        <Image src={photo('chor-von-hinten')} alt="Niklas Lustig von hinten vor dem Chor in St. Josef" widths={[600, 960, 1400]} sizes="(max-width: 800px) 100vw, 60vw" />
+      </figure>
+    </div>
+  </section>
+</Shell>
+<ReferrerGate />
+<Lightbox />
+
+<style>
+  /* Hero: das Foto ist der ganze Bildschirm, in beiden Themes dunkel. */
+  .hero { --h: max(100svh, 320px); --breite: 1.66; position: relative; display: grid; align-content: end; min-height: var(--h); overflow: hidden; background: rgb(27 27 27); color: var(--hemd); }
+  .hero :global(.hero-bild) { --pos: 50% 36.5%; }
+  /* Sehr breite Fenster: etwas kleineres Bild, die Seiten laufen in die dunkle
+     Kirchenwand aus, damit Kopf und Hände über dem Namen bleiben. */
+  @media (min-aspect-ratio: 5/3) {
+    .hero :global(.hero-bild) {
+      left: max(0px, calc((100% - var(--h) * var(--breite)) / 2)); right: max(0px, calc((100% - var(--h) * var(--breite)) / 2));
+      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .hero :global(.hero-bild) { --pos-hoch: 38% 0%; bottom: auto; height: min(100%, 178vw); mask-image: linear-gradient(#000 78%, transparent); }
+  }
+  .schleier { position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(to top, var(--nacht) 0%, oklch(0.155 0.032 262 / 0.86) 18%, oklch(0.155 0.032 262 / 0.5) 32%, transparent 48%),
+    linear-gradient(to bottom, oklch(0.155 0.032 262 / 0.6), transparent 7rem); }
+  /* Hochformat: der Name liegt über dem Orchester, der Verlauf hält die Gesichter dahinter zurück */
+  @media (max-aspect-ratio: 1/1) {
+    .schleier { background:
+      linear-gradient(to top, var(--nacht) 26%, oklch(0.155 0.032 262 / 0.82) 40%, oklch(0.155 0.032 262 / 0.6) 48%, transparent 62%),
+      linear-gradient(to bottom, oklch(0.155 0.032 262 / 0.6), transparent 7rem); }
+  }
+  .inhalt { position: relative; min-width: 0; padding: 5rem var(--rand) clamp(1.25rem, 3svh, 2.25rem); }
+  h1 { margin: 0; font-size: min(13.3vw, calc(var(--h) * 0.21)); font-stretch: 125%; font-weight: 530; letter-spacing: -0.04em; line-height: 0.92; white-space: nowrap; margin-left: -0.05em; }
+  .zeile { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-top: clamp(0.9rem, 3svh, 2rem); }
+  .zeile p { font-size: clamp(1.0625rem, 1.5vw, 1.375rem); font-stretch: 112%; }
+  .knoepfe { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .knopf.voll { background: var(--hemd); border-color: var(--hemd); color: oklch(0.2 0.05 262); }
+  .knopf.voll:hover { background: var(--weizen); border-color: var(--weizen); }
+  .knopf.leer { background: transparent; border-color: oklch(0.965 0.006 240 / 0.7); color: var(--hemd); }
+  .knopf.leer:hover { background: var(--hemd); color: oklch(0.2 0.05 262); }
+  .hero :focus-visible { outline-color: var(--weizen); }
+  @media (max-aspect-ratio: 1/1) {
+    h1 { font-size: min(23.5vw, 13rem); line-height: 0.9; }
+    h1 span { display: block; }
+  }
+  @media (max-width: 560px) {
+    .knoepfe { display: grid; width: 100%; }
+  }
+  /* Flaches Querformat (Telefon gedreht): Name und Knöpfe bleiben ohne Scrollen sichtbar. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero { --breite: 1.45; }
+    .inhalt { padding-bottom: 0.75rem; }
+    h1 { font-size: calc(var(--h) * 0.17); }
+    .zeile { margin-top: 0.6rem; }
+    .knopf { min-height: 44px; }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+    .hero :global(.hero-bild) { top: -2.5rem; }
+    .zeile { gap: 0.6rem; }
+    .knoepfe { gap: 0.5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero :global(.hero-bild img) { animation: sammeln 1.6s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: 30% 35%; }
+    h1 { animation: auftritt 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
+  }
+  @keyframes -global-sammeln { from { transform: scale(1.09); } }
+  @keyframes auftritt { from { opacity: 0; transform: translateY(0.14em); } }
+
+  /* Vita: das Porträt läuft bis an den Rand, der Text steht daneben. */
+  #vita { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 6rem); align-items: stretch; padding-right: var(--rand); background: var(--bg-tief); }
+  #vita figure { position: relative; min-height: 32rem; }
+  #vita figure :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 50%; }
+  #vita .text { padding: clamp(4rem, 9vw, 8rem) 0; max-width: 40rem; }
+  h2 { font-size: min(clamp(2.25rem, 4.8vw, 4.5rem), 11.5vw); }
+  #vita h2 { margin-bottom: 1.75rem; }
+  #vita p { margin-bottom: 1.1rem; max-width: 66ch; }
+  #vita .lead { font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.5; }
+  summary { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 0.25em; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary { margin-bottom: 0.75rem; }
+  #vita dl { margin: 2.5rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  #vita dl div { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  #vita dt { flex: 0 0 9rem; max-width: 100%; }
+  #vita dd { flex: 1 1 14rem; min-width: 0; }
+  dt { color: var(--leise); }
+  dd { margin: 0; }
+
+  /* Konzerte: eine große Programmliste, Datum links. */
+  #termine { padding: clamp(5rem, 11vw, 10rem) var(--rand) clamp(4rem, 8vw, 7rem); }
+  #termine h2 { font-size: min(clamp(2.5rem, 9vw, 8.5rem), 13vw); font-stretch: 125%; letter-spacing: -0.04em; }
+  #termine, #vita .text, #kontakt { overflow-wrap: anywhere; }
+  .repertoire > div { min-width: 0; }
+  .leer-hinweis { margin-top: 1.25rem; color: var(--leise); }
+  .leer-hinweis a { display: inline-block; padding: 0.6rem 0; color: var(--text); font-weight: 600; }
+  .rueck { margin-top: 5rem; font-size: 1.75rem; }
+  .liste { margin: clamp(2.5rem, 6vw, 5rem) 0 0; padding: 0; list-style: none; display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }
+  .liste > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0.75rem clamp(2rem, 6vw, 6rem); }
+  time { font-size: min(clamp(1.75rem, 3.6vw, 3.5rem), 11vw); font-stretch: 125%; font-weight: 300; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  time span:not(.sr-only) { display: block; margin-top: 0.4rem; font-size: 1rem; font-stretch: 100%; font-weight: 400; letter-spacing: 0; color: var(--leise); }
+  .liste h3 { font-size: clamp(1.375rem, 2.4vw, 2.125rem); margin-bottom: 0.6rem; }
+  .liste h3 { text-wrap: pretty; }
+  .liste p { max-width: 62ch; }
+  .liste .programm { color: var(--leise); }
+  .karten { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .repertoire { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1rem clamp(2rem, 6vw, 6rem); margin-top: clamp(5rem, 9vw, 8rem); }
+  .repertoire h3 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); }
+  .gruppe h4 { margin-bottom: 0.5rem; font-size: 1rem; font-weight: 400; color: var(--leise); letter-spacing: 0; }
+  .gruppe ul { font-size: 1.1875rem; line-height: 1.5; }
+  .gruppe li { padding: 0.3rem 0; }
+  .gruppe + .gruppe { margin-top: 2rem; }
+
+  #presse { padding: 4rem var(--rand); }
+  #presse figure { margin: 2.5rem 0 0; max-width: 46rem; }
+  #presse blockquote p { font-size: 1.75rem; line-height: 1.35; }
+  #presse figcaption { margin-top: 0.75rem; color: var(--leise); }
+  #presse a { display: inline-block; padding: 0.6rem 0; }
+
+  /* Schluss: die Adresse über die ganze Breite. */
+  #kontakt { padding: clamp(5rem, 10vw, 9rem) var(--rand) clamp(3rem, 6vw, 5rem); }
+  #kontakt h2 { font-size: clamp(1.25rem, 2.2vw, 2rem); }
+  .adresse { display: inline-block; margin-top: 0.25rem; padding-block: 0.25rem; font-size: min(8vw, 10rem); font-stretch: 108%; font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; overflow-wrap: anywhere; color: var(--akzent); text-decoration: none; }
+  .adresse:hover { text-decoration: underline; text-decoration-thickness: 0.05em; }
+  .unten { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 6rem); margin-top: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .unten p { max-width: 34ch; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.5; }
+  .unten ul { margin: 2rem 0 2.25rem; padding: 0; list-style: none; color: var(--leise); }
+  .unten figure { margin: 0; }
+  .unten figure :global(img) { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 45%; }
+
+  @media (max-width: 50em) {
+    #vita { grid-template-columns: minmax(0, 1fr); gap: 0; padding-right: 0; }
+    #vita figure { min-height: 0; aspect-ratio: 4 / 5; }
+    #vita .text { padding: 3rem var(--rand) 4rem; }
+    #vita dl div { display: block; }
+    .liste > li, .repertoire, .unten { grid-template-columns: minmax(0, 1fr); }
+    .unten figure { order: -1; }
+  }
+</style>

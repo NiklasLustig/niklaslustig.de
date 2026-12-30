@@ -219,6 +219,26 @@
           "frame": "DSC_0176",
           "md5": "4afed048202c1974c7ac3775018f2999",
           "inLennertsSelection": true
+        },
+        "hero-saeulen": {
+          "frame": "DSC_0126",
+          "md5": "76258c1d3ba51de9d13e6292c02d87c7",
+          "note": "full frame"
+        },
+        "hero-saeulen-hoch": {
+          "frame": "DSC_0126",
+          "md5": "ae6366dcb0391d9b60afb9c08e68c2a4",
+          "note": "crop x 20-60 %"
+        },
+        "hero-treppe": {
+          "frame": "DSC_0207",
+          "md5": "cb05813bed8fd2059fc4c5adc8caff59",
+          "note": "full frame"
+        },
+        "hero-treppe-hoch": {
+          "frame": "DSC_0207",
+          "md5": "005aff9e8fa52bee65c59b521940cddb",
+          "note": "crop x 36-80 %, y from 5 %"
         }
       }
     }

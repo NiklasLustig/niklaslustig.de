@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { photo } from '../../lib/photos';
+import { galerie } from '../../data/galerie';
+
+// Mosaik ohne Löcher: je Zeile ein CSS-Grid, dessen Spalten sich nach den
+// Seitenverhältnissen richten. So sind alle Bilder einer Zeile gleich hoch,
+// nichts wird beschnitten, und jede Bildzahl geht auf.
+const quellen = galerie.map((g) => g.bilder.map((b) => ({ ...b, src: photo(b.slug) })));
+// Die Gruppen reihum mischen, damit Konzert, Orgel und Porträt nebeneinander stehen.
+const alle = Array.from({ length: Math.max(...quellen.map((q) => q.length)) }, (_, i) => quellen.map((q) => q[i]))
+  .flat().filter(Boolean);
+const verhaeltnis = (b: (typeof alle)[number]) => b.src.width / b.src.height;
+// Zielsummen der Seitenverhältnisse wechseln, damit große und kleine Zeilen entstehen.
+const ziele = [2.1, 3.5, 2.7, 4];
+const zeilen: (typeof alle)[] = [];
+let zeile: typeof alle = [];
+let summe = 0;
+for (const b of alle) {
+  zeile.push(b);
+  summe += verhaeltnis(b);
+  if (summe >= ziele[zeilen.length % ziele.length]) { zeilen.push(zeile); zeile = []; summe = 0; }
+}
+if (zeile.length) {
+  if (summe < 1.8 && zeilen.length) zeilen[zeilen.length - 1].push(...zeile);
+  else zeilen.push(zeile);
+}
+---
+<section id="bilder" aria-labelledby="bilder-titel">
+  <h2 id="bilder-titel">Fotos</h2>
+  {zeilen.map((z) => (
+    <div class:list={['zeile', `n${z.length}`]} style={`--spalten: ${z.map((b) => `${verhaeltnis(b).toFixed(3)}fr`).join(' ')}`}>
+      {z.map((b) => (
+        <button type="button" data-lightbox data-alt={b.alt} style={`aspect-ratio: ${b.src.width} / ${b.src.height}`}>
+          <Image src={b.src} alt={b.alt} widths={[400, 700, 1100, 1600]} sizes="(max-width: 700px) 100vw, 55vw" />
+        </button>
+      ))}
+    </div>
+  ))}
+</section>
+
+<style>
+  section { display: grid; gap: 6px; padding-bottom: 6px; }
+  h2 { padding: 0 var(--rand) 1.5rem; font-size: clamp(1.75rem, 3.4vw, 3rem); max-width: 24em; }
+  .zeile { display: grid; grid-template-columns: var(--spalten); gap: 6px; align-items: start; }
+  button { display: block; width: 100%; padding: 0; border: 0; background: var(--grund-tief); cursor: zoom-in; }
+  button:focus-visible { outline: 4px solid var(--akzent); outline-offset: -4px; position: relative; }
+  button:focus-visible :global(img) { opacity: 0.75; }
+  button :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 700px) {
+    .zeile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .zeile.n3 > :first-child, .zeile.n5 > :first-child, .zeile.n1 > * { grid-column: 1 / -1; }
+    .zeile > button { height: 100%; }
+  }
+</style>

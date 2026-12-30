@@ -1,0 +1,42 @@
+---
+import { EMAIL, ANFRAGE, contact, quotes, pressKit } from '../../data/site';
+---
+{(quotes.length > 0 || pressKit.length > 0) && (
+  <section id="presse" class="presse" aria-labelledby="presse-titel">
+    <h2 id="presse-titel">Presse</h2>
+    {quotes.map((q) => <figure><blockquote>{q.text}</blockquote><figcaption>{q.source}</figcaption></figure>)}
+    {pressKit.length > 0 && (
+      <ul>{pressKit.map((p) => <li><a href={p.href} download>{p.label}</a> ({p.meta})</li>)}</ul>
+    )}
+  </section>
+)}
+<section id="kontakt" aria-labelledby="kontakt-titel">
+  <h2 id="kontakt-titel">Anfrage an Niklas Lustig</h2>
+  <div class="spalten">
+    <div>
+      <p class="lead">{contact.lead}</p>
+      <p><a class="knopf voll" href={ANFRAGE}>Anfrage senden</a></p>
+      <p class="adresse"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </div>
+    <ul>{contact.contexts.map((c) => <li>{c}</li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .presse { padding: 0 var(--rand) clamp(4rem, 8vw, 7rem); }
+  .presse figure { max-width: 44rem; margin-top: 2rem; }
+  .presse blockquote { font: 1.625rem/1.35 var(--schrift-titel); }
+  .presse a { display: inline-block; padding-block: 0.6rem; }
+  /* Zweite und letzte Schräge: dieselbe Neigung wie die Brüstung. */
+  #kontakt { --hub: calc(100vw * var(--steigung)); margin-top: clamp(2rem, 6vw, 5rem); padding: calc(var(--hub) * 0.8 + 2rem) var(--rand) clamp(4rem, 8vw, 8rem);
+    background: var(--flaeche); color: var(--auf-flaeche); clip-path: polygon(0 0, 100% var(--hub), 100% 100%, 0 100%); }
+  h2 { font-size: clamp(2.5rem, 7.4vw, 6rem); max-width: 9em; margin-bottom: 2.5rem; }
+  .spalten { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; align-items: end; }
+  .lead { max-width: 34rem; font-size: 1.5rem; line-height: 1.45; margin-bottom: 2rem; }
+  .adresse { margin-top: 1rem; }
+  .adresse a { display: inline-block; padding-block: 0.5rem; font-size: 1.375rem; overflow-wrap: anywhere; }
+  li { font: clamp(1.25rem, 2vw, 1.75rem)/1.6 var(--schrift-titel); color: var(--auf-flaeche-leise); hyphens: auto; }
+  .spalten > *, ul { min-width: 0; }
+  .lead { hyphens: auto; hyphenate-limit-chars: 16 5 5; }
+  @media (max-width: 760px) { .spalten { grid-template-columns: minmax(0, 1fr); } }
+</style>

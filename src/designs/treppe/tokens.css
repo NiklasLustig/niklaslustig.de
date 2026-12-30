@@ -1,0 +1,54 @@
+/* Treppe: Sandstein, Ochsenblut aus den Säulen, Schieferblau aus Hemd und Schatten.
+   --steigung ist die echte Neigung der Brüstung im Hero-Foto (ca. 14 Grad). */
+:root {
+  --steigung: 0.252;
+  --rand: clamp(1.25rem, 5vw, 5rem);
+  --schrift-titel: 'Young Serif', Georgia, serif;
+  --schrift: 'Alegreya Sans', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --stein: #1d1a1a;          /* Brüstung im Schatten, Grund des Heros in beiden Themes */
+  --auf-bild: #fbf1ed;
+}
+[data-theme='light'] {
+  --grund: #f3e1e1;
+  --grund-tief: #e8d0d0;
+  --text: #1e2a3f;
+  --leise: #47536a;
+  --akzent: #84231f;
+  --flaeche: #7a201d;
+  --auf-flaeche: #fdf0eb;
+  --auf-flaeche-leise: #f3cbc1;
+}
+[data-theme='dark'] {
+  --grund: #2a1211;
+  --grund-tief: #321a17;
+  --text: #f2e2dc;
+  --leise: #cfb2aa;
+  --akzent: #f59a88;
+  --flaeche: #5e1917;
+  --auf-flaeche: #fbece7;
+  --auf-flaeche-leise: #e9bcb1;
+}
+html { background: var(--grund); color: var(--text); --anker-abstand: 0px; scrollbar-color: var(--akzent) var(--grund); }
+body { font: 400 1.1875rem/1.55 var(--schrift); overflow-x: clip; overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--schrift-titel); font-weight: 400; line-height: 1.08; }
+h1, h2, h3 { overflow-wrap: break-word; }
+h2, h3 { hyphens: auto; hyphenate-limit-chars: 16 5 5; }
+h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); letter-spacing: -0.015em; }
+h3 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 3px; }
+::selection { background: var(--akzent); color: var(--grund); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Knöpfe: rechteckig wie ein Steinblock, keine Pillen. */
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0.6rem 1.5rem;
+  border: 2px solid currentColor; font-weight: 700; text-decoration: none; }
+.knopf:hover { background: var(--auf-bild); border-color: var(--auf-bild); color: #5e1917; }
+.knopf.voll { background: var(--auf-bild); border-color: var(--auf-bild); color: #6d1c19; }
+.knopf.voll:hover { background: #7a201d; border-color: #7a201d; color: #fdf0eb; }
+
+.rechtstext { max-width: 68ch; margin: 0 auto; padding: 4rem var(--rand) 6rem; }
+.rechtstext h1 { font-size: clamp(2.25rem, 6vw, 4rem); margin-bottom: 2rem; overflow-wrap: anywhere; hyphens: auto; }
+.rechtstext h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
+.rechtstext p { margin-bottom: 1rem; overflow-wrap: anywhere; }
+.rechtstext a { color: var(--akzent); }

@@ -37,6 +37,10 @@ import portraetBruestung from '../assets/photos/2026-09-16-portraets/portraet-br
 import portraetErnst from '../assets/photos/2026-09-16-portraets/portraet-ernst.jpg';
 import portraetSchulter from '../assets/photos/2026-09-16-portraets/portraet-schulter.jpg';
 import portraetKolonnade from '../assets/photos/2026-09-16-portraets/portraet-kolonnade.jpg';
+import heroSaeulen from '../assets/photos/2026-09-16-portraets/hero-saeulen.jpg';
+import heroSaeulenHoch from '../assets/photos/2026-09-16-portraets/hero-saeulen-hoch.jpg';
+import heroTreppe from '../assets/photos/2026-09-16-portraets/hero-treppe.jpg';
+import heroTreppeHoch from '../assets/photos/2026-09-16-portraets/hero-treppe-hoch.jpg';
 
 export const photos: Record<string, ImageMetadata> = {
   'dirigat-beide-haende': dirigatBeideHaende,
@@ -60,6 +64,10 @@ export const photos: Record<string, ImageMetadata> = {
   'portraet-ernst': portraetErnst,
   'portraet-schulter': portraetSchulter,
   'portraet-kolonnade': portraetKolonnade,
+  'hero-saeulen': heroSaeulen,
+  'hero-saeulen-hoch': heroSaeulenHoch,
+  'hero-treppe': heroTreppe,
+  'hero-treppe-hoch': heroTreppeHoch,
 };
 
 export function photo(slug: string): ImageMetadata {

@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import { galerie } from '../../data/galerie';
+import { photo } from '../../lib/photos';
+---
+<section id="bilder" aria-labelledby="bilder-titel">
+  <h2 id="bilder-titel">Fotos</h2>
+  {galerie.map((g, i) => (
+    <div class="anlass" data-streifen>
+      <div class="kopfzeile">
+        <div class="titel">
+          <h3 id={`anlass-${i}`}>{g.titel}</h3>
+          <p>{g.ort}, {g.datum}</p>
+        </div>
+        <div class="pfeile">
+          <button type="button" data-zurueck aria-label={`${g.titel}: zurückblättern`} aria-controls={`streifen-${i}`}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+          <button type="button" data-vor aria-label={`${g.titel}: weiterblättern`} aria-controls={`streifen-${i}`}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+        </div>
+      </div>
+      <ul id={`streifen-${i}`} class="streifen" tabindex="0" aria-labelledby={`anlass-${i}`}>
+        {g.bilder.map((b) => {
+          const img = photo(b.slug);
+          return (
+            <li style={`--v:${(img.width / img.height).toFixed(4)}`}>
+              <button type="button" data-lightbox data-alt={b.alt} aria-label={`Vergrößern: ${b.alt}`}>
+                <Image src={img} alt={b.alt} widths={[400, 800, 1200, 1600].filter((w) => w <= img.width)} sizes={img.width > img.height ? '(max-width: 700px) 100vw, 42rem' : '(max-width: 700px) 50vw, 19rem'} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</section>
+
+<style>
+  section { padding: clamp(3rem, 6vw, 5rem) 0 clamp(5rem, 9vw, 8rem); background: var(--bg-tief); }
+  h2 { padding: 0 var(--rand); font-size: min(clamp(2.25rem, 4.8vw, 4.5rem), 11.5vw); }
+  .anlass { margin-top: clamp(2.5rem, 5vw, 4rem); --hoehe: min(clamp(14rem, 62vw, 28rem), 90vw); }
+  .kopfzeile { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; padding: 0 var(--rand); margin-bottom: 1rem; }
+  .titel { flex: 1 1 11rem; min-width: 0; }
+  h3 { font-size: clamp(1.25rem, 2vw, 1.625rem); }
+  p { color: var(--leise); font-size: 0.9688rem; }
+  .pfeile { display: flex; flex: none; }
+  .pfeile button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+  .pfeile button:hover:not(:disabled) { background: var(--knopf); color: var(--knopf-text); }
+  .pfeile button:disabled { opacity: 0.28; cursor: default; }
+  .streifen { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--rand); padding: 3px var(--rand) 0.75rem; scrollbar-width: thin; scrollbar-color: var(--leise) transparent; }
+  .streifen:focus-visible { outline-offset: -2px; }
+  li { flex: none; scroll-snap-align: start; height: var(--hoehe); width: calc(var(--hoehe) * var(--v)); }
+  li button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  li button :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  li button:focus-visible { outline-offset: -4px; outline: 3px solid var(--weizen); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-streifen]').forEach((el) => {
+    const s = el.querySelector<HTMLElement>('.streifen')!;
+    const zurueck = el.querySelector<HTMLButtonElement>('[data-zurueck]')!;
+    const vor = el.querySelector<HTMLButtonElement>('[data-vor]')!;
+    const stand = () => {
+      zurueck.disabled = s.scrollLeft < 4;
+      vor.disabled = s.scrollLeft > s.scrollWidth - s.clientWidth - 4;
+      // Passt alles nebeneinander, braucht es keine Pfeile.
+      zurueck.parentElement!.hidden = s.scrollWidth <= s.clientWidth + 4;
+    };
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+    const blaettern = (r: number) => s.scrollBy({ left: r * s.clientWidth * 0.75, behavior: ruhig.matches ? 'auto' : 'smooth' });
+    zurueck.addEventListener('click', () => blaettern(-1));
+    vor.addEventListener('click', () => blaettern(1));
+    s.addEventListener('scroll', stand, { passive: true });
+    new ResizeObserver(stand).observe(s);
+  });
+</script>

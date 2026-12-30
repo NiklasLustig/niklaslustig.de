@@ -1,0 +1,61 @@
+---
+// Gerechtfertigte Reihen: Jedes Bild wächst im Verhältnis seines Formats, so
+// stehen in einer Reihe alle gleich hoch und ohne Beschnitt. Die Reihen werden
+// beim Bauen so umbrochen, dass keines einzeln zurückbleibt.
+import { Image } from 'astro:assets';
+import { photo } from '../../lib/photos';
+import { galerie } from '../../data/galerie';
+
+const ZIEL = 3.2;
+type Bild = { slug: string; alt: string; r: number };
+
+function reihen(bilder: Bild[]): Bild[][] {
+  const best: { kosten: number; von: number }[] = [{ kosten: 0, von: 0 }];
+  for (let i = 1; i <= bilder.length; i++) {
+    best[i] = { kosten: Infinity, von: 0 };
+    let summe = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      summe += bilder[j].r;
+      const k = best[j].kosten + (summe - ZIEL) ** 2;
+      if (k < best[i].kosten) best[i] = { kosten: k, von: j };
+    }
+  }
+  const out: Bild[][] = [];
+  for (let i = bilder.length; i > 0; i = best[i].von) out.unshift(bilder.slice(best[i].von, i));
+  return out;
+}
+
+const gruppen = galerie.map((g) => ({
+  ...g,
+  reihen: reihen(g.bilder.map((b) => ({ ...b, r: photo(b.slug).width / photo(b.slug).height }))),
+}));
+---
+{gruppen.map((g) => (
+  <div class="gruppe">
+    <h3>{g.titel} <span class="wo">{g.ort}, {g.datum}</span></h3>
+    {g.reihen.map((reihe) => (
+      <ul class="reihe">
+        {reihe.map((b) => (
+          <li style={`--r:${b.r.toFixed(4)}`}>
+            <button type="button" data-lightbox data-alt={b.alt} aria-label={`Vergrößern: ${b.alt}`}>
+              <Image src={photo(b.slug)} alt={b.alt} widths={[360, 640, 960, 1400]} sizes="(max-width: 700px) 100vw, 45vw" format="webp" quality={76} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+))}
+
+<style>
+  .gruppe + .gruppe { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  h3 { margin: 0 var(--rand) 0.75rem; font-size: 1.625rem; font-style: italic; hyphens: auto; overflow-wrap: break-word; }
+  .wo { display: inline-block; margin-left: 0.75rem; font: 400 1rem/1.5 var(--grotesk); color: var(--tinte-2); }
+  .reihe { --g: clamp(4px, 0.5vw, 8px); display: flex; flex-wrap: wrap; gap: var(--g); }
+  .reihe + .reihe { margin-top: var(--g); }
+  li { flex: calc(var(--r) * 100) 1 calc(var(--r) * 11rem); min-width: 0; }
+  button { display: block; width: 100%; padding: 0; border: 0; background: var(--papier-2); cursor: zoom-in; }
+  button:focus-visible { outline-offset: -4px !important; }
+  button :global(img) { width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; }
+  @media (max-width: 640px) { .wo { display: block; margin-left: 0; } }
+</style>

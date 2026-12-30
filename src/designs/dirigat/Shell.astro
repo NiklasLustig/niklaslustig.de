@@ -1,0 +1,97 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import './tokens.css';
+import Base from '../../layouts/Base.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import { NAME, PHOTO_CREDIT } from '../../data/site';
+
+interface Props { title?: string; description?: string; jsonLd?: object; ueberHero?: boolean; }
+const { title, description, jsonLd, ueberHero = false } = Astro.props;
+const start = Astro.url.pathname.startsWith('/entwurf/') ? Astro.url.pathname : '/';
+const links = [
+  ['hoeren', 'Aufzeichnung'],
+  ['vita', 'Vita'],
+  ['termine', 'Konzerte'],
+  ['bilder', 'Fotos'],
+  ['kontakt', 'Kontakt'],
+];
+---
+<Base design="dirigat" title={title} description={description} jsonLd={jsonLd}>
+  <a class="skip-link" href="#main">Zum Inhalt</a>
+  <header class:list={['kopf', { ueber: ueberHero }]}>
+    <a class="marke" href={start}>{NAME}</a>
+    <nav aria-label="Hauptnavigation">
+      <ul>
+        {links.map(([id, text]) => <li><a href={`${start}#${id}`}>{text}</a></li>)}
+      </ul>
+    </nav>
+    <div class="werkzeug">
+      <ThemeToggle />
+      <button type="button" class="menu-knopf" data-menu-toggle aria-controls="menue" aria-expanded="false">
+        <span data-menu-label>Menü</span>
+      </button>
+    </div>
+    <div id="menue" hidden>
+      <ul>
+        {links.map(([id, text]) => <li><a href={`${start}#${id}`}>{text}</a></li>)}
+      </ul>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  <footer class="fuss">
+    <p>Fotos: {PHOTO_CREDIT}</p>
+    <ul>
+      <li><a href="/impressum">Impressum</a></li>
+      <li><a href="/datenschutz">Datenschutz</a></li>
+    </ul>
+  </footer>
+</Base>
+
+<style>
+  main:focus { outline: none; }
+  .kopf {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; gap: min(1.5rem, 3vw);
+    min-height: 4.5rem; padding: 0 var(--rand);
+    background: var(--bg); color: var(--text);
+  }
+  .kopf.ueber { position: absolute; inset: 0 0 auto; background: transparent; color: var(--hemd); }
+  .kopf.ueber :global(:focus-visible) { outline-color: var(--weizen); }
+  .kopf.ueber.fest { position: fixed; background: var(--bg); color: var(--text); }
+  .kopf.ueber.fest :global(:focus-visible) { outline-color: var(--akzent); }
+  /* Solange der große Name im Bild steht, braucht es ihn oben nicht. */
+  .kopf.ueber:not(.fest) .marke { visibility: hidden; }
+  :global(html[data-menu-open]) .kopf.ueber { background: var(--bg); color: var(--text); }
+  :global(html[data-menu-open]) .kopf .marke { visibility: visible; }
+  .marke { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-stretch: 122%; font-size: min(1.125rem, 6vw); line-height: 1.15; letter-spacing: -0.02em; text-decoration: none; }
+  nav { margin-left: auto; }
+  ul { display: flex; gap: clamp(1.25rem, 2.6vw, 2.5rem); }
+  nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-size: 0.9688rem; font-weight: 500; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  .werkzeug { display: flex; align-items: center; }
+  .menu-knopf { display: none; min-width: 44px; min-height: 44px; padding: 0 0 0 0.75rem; border: 0; background: none; color: inherit; font-weight: 600; cursor: pointer; }
+  #menue { position: absolute; inset: 100% 0 auto; padding: 0.5rem var(--rand) 1.5rem; background: var(--bg); color: var(--text); max-height: calc(100svh - 4.5rem); overflow: auto; }
+  #menue ul { display: block; }
+  #menue a { display: block; padding: 0.55rem 0; font-size: 1.75rem; font-stretch: 120%; font-weight: 500; text-decoration: none; }
+  .fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 2rem var(--rand); background: var(--bg-tief); color: var(--leise); font-size: 0.9375rem; }
+  .fuss p { align-self: center; }
+  .fuss ul { flex-wrap: wrap; }
+  .fuss a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 60em) {
+    nav { display: none; }
+    .werkzeug { margin-left: auto; }
+    .menu-knopf { display: inline-block; }
+  }
+  @media (min-width: 60.01em) { #menue { display: none; } }
+</style>
+
+<script>
+  import '../../scripts/menu';
+  const kopf = document.querySelector('.kopf.ueber');
+  const hero = document.querySelector('[data-hero]');
+  if (kopf && hero) {
+    new IntersectionObserver(([e]) => kopf.classList.toggle('fest', !e.isIntersecting), {
+      rootMargin: '-72px 0px 0px 0px',
+    }).observe(hero);
+  }
+</script>
